@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FDFBF1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1E1D19" media="(prefers-color-scheme: dark)">
+<title>Abnahme</title>
+<style>
+:root{color-scheme:light dark;--grund:#FDFBF1;--text:#2A2928;--text2:#4B493F;--leise:#6E6B55;--feld:#FFFFFF;--linie:#E6E0C8;--akzent:#515227;--knopf:#2A2928;--knopftext:#FDFBF1;--fehler:#9B2D1F}
+@media (prefers-color-scheme:dark){:root{--grund:#1E1D19;--text:#F3F0E2;--text2:#DAD6C2;--leise:#B9B596;--feld:#2C2B24;--linie:#3C3A30;--akzent:#FFE17A;--knopf:#FFE17A;--knopftext:#2A2928;--fehler:#F08A76}}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--grund);color:var(--text);font:17px/1.5 "Helvetica Neue",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+main{width:100%;max-width:420px}
+.marke{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--leise);margin:0 0 12px}
+h1{font:400 clamp(40px,13vw,58px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.02em;margin:0 0 16px}
+p{margin:0 0 20px;color:var(--text2)}
+form{display:flex;gap:8px}form[hidden],.laden[hidden]{display:none}
+input{flex:1;min-width:0;height:50px;border-radius:12px;border:1px solid var(--linie);background:var(--feld);color:var(--text);font:inherit;padding:0 14px;outline:none;-webkit-appearance:none;appearance:none}
+input::placeholder{color:var(--leise)}input:focus{border-color:var(--akzent)}
+button{flex:none;height:50px;border:0;border-radius:12px;background:var(--knopf);color:var(--knopftext);font:inherit;font-weight:600;padding:0 18px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--akzent);outline-offset:2px}
+.bar{height:4px;border-radius:2px;background:var(--linie);overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;width:0;background:var(--akzent);transition:width .2s linear}
+.ltxt{font-size:15px;color:var(--leise)}
+.msg{min-height:1.5em;color:var(--fehler);font-size:15px;margin:12px 0 0}
+</style>
+</head>
+<body>
+<main>
+<p class="marke">Abnahme</p>
+<h1>Willkommen.</h1>
+<p>Diese Seite ist verschlüsselt.</p>
+<form id="form" hidden><input id="pw" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" placeholder="Passwort" aria-label="Passwort"><button type="submit">Öffnen</button></form>
+<div class="laden" id="laden" hidden><div class="bar"><i id="bar"></i></div><span class="ltxt" id="ltxt">Wird geladen</span></div>
+<p class="msg" id="msg" role="alert"></p>
+</main>
+<script>
+(async function(){
+const SALZ='1VuTV-S-tgwuRF7rEh4TBA',RUNDEN=310000,HUELLE='k8xsoTdCY3Q7ZdXp0muabxhsK8ElotezllAMH_M-h9zt4_S5vtXq4KRyy9zNBn9Dww6liymLzxM49XLh',DATEI='inhalt.bin?v=4652d0771f5d',NAME='abnahme-gf-schluessel',LADEN='Die Seite wird geladen';
+const $=i=>document.getElementById(i);
+const b64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+const b64u=a=>{let s='';a.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const norm=s=>s.toLowerCase().replace(/\s+/g,'');
+function stand(t,p){$('form').hidden=true;$('laden').hidden=false;$('msg').textContent='';$('ltxt').textContent=t;if(p!=null)$('bar').style.width=p+'%'}
+function formular(m){$('laden').hidden=true;$('form').hidden=false;$('msg').textContent=m||'';if(!m)try{$('pw').focus()}catch(e){}}
+if(!window.crypto||!crypto.subtle||!window.DecompressionStream){$('msg').textContent='Dieser Browser ist zu alt für die Seite. Bitte Safari, Chrome, Edge oder Firefox aktualisieren.';return}
+// Schlüssel aus dem Link lesen und gleich aus der Adresszeile nehmen, die Seite nutzt # für ihre Sprungmarken
+const m=location.hash.match(/k=([A-Za-z0-9_-]{20,})/);
+if(m){const rest=location.hash.slice(1).replace(/(^|&)k=[A-Za-z0-9_-]+/,'').replace(/^&/,'');try{history.replaceState(null,'',location.pathname+location.search+(rest?'#'+rest:''))}catch(e){}}
+let daten=null;
+async function holen(){if(daten)return daten;const r=await fetch(DATEI);if(!r.ok)throw new Error('Laden fehlgeschlagen ('+r.status+')');
+  const ges=+r.headers.get('content-length')||0;if(!r.body||!ges){daten=new Uint8Array(await r.arrayBuffer());return daten}
+  const rd=r.body.getReader(),teile=[];let n=0;for(;;){const x=await rd.read();if(x.done)break;teile.push(x.value);n+=x.value.length;stand(LADEN,Math.min(99,Math.round(n/ges*100)))}
+  daten=new Uint8Array(n);let o=0;teile.forEach(t=>{daten.set(t,o);o+=t.length});return daten}
+async function oeffnen(roh){stand(LADEN,3);const d=await holen();stand('Wird entschlüsselt',100);
+  const k=await crypto.subtle.importKey('raw',roh,'AES-GCM',false,['decrypt']);
+  const klar=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},k,d.slice(12));
+  const html=await new Response(new Blob([klar]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  try{localStorage.setItem(NAME,b64u(roh))}catch(e){}
+  document.open();document.write(html);document.close()}
+async function ausPasswort(pw){const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm(pw)),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(SALZ),iterations:RUNDEN,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['decrypt']);
+  const h=b64(HUELLE);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:h.slice(0,12)},k,h.slice(12)))}
+$('form').addEventListener('submit',async e=>{e.preventDefault();const pw=$('pw').value;if(!pw)return;stand('Passwort wird geprüft',0);
+  let roh;try{roh=await ausPasswort(pw)}catch(err){formular('Das Passwort stimmt nicht.');return}
+  try{await oeffnen(roh)}catch(err){formular('Die Seite ließ sich nicht öffnen. '+err.message)}});
+let gemerkt=null;try{gemerkt=localStorage.getItem(NAME)}catch(e){}
+const kandidat=m?m[1]:gemerkt;
+if(kandidat){try{await oeffnen(b64(kandidat))}catch(err){try{localStorage.removeItem(NAME)}catch(e){}formular(m?'Dieser Link öffnet die Seite nicht mehr. Bitte das Passwort eingeben.':'')}}
+else formular('');
+})();
+</script>
+</body>
+</html>
